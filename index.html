@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131b">
+  <title>ماشین‌حساب ریاضی</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0f16;
+      --panel: #151a25;
+      --panel-2: #1b2230;
+      --line: #2a3447;
+      --text: #edf2fb;
+      --muted: #9aa8bd;
+      --accent: #75a7ff;
+      --accent-2: #9b8cff;
+      --danger: #ff8585;
+      --good: #8de0b0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(86,125,210,.15), transparent 35%),
+        radial-gradient(ellipse at 90% 85%, rgba(132,105,210,.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .app { width: min(100%, 520px); }
+    header { margin-bottom: 20px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      margin-bottom: 9px;
+    }
+    h1 { margin: 0; font-size: clamp(25px, 6vw, 34px); }
+    .subtitle { color: var(--muted); margin: 9px 0 0; font-size: 14px; line-height: 1.8; }
+    .card {
+      background: rgba(21,26,37,.94);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.28);
+      backdrop-filter: blur(12px);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 5px;
+      background: #0e131d;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+    .tab {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 8px;
+      color: var(--muted);
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: white;
+      background: linear-gradient(110deg, #426fba, #6658a9);
+      box-shadow: 0 5px 16px rgba(75,105,180,.25);
+    }
+    .field { margin: 16px 0; }
+    label { display: block; color: #cbd5e5; font-size: 13px; margin-bottom: 8px; }
+    input {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 14px 13px;
+      outline: none;
+      font: 16px Tahoma, Arial, sans-serif;
+      direction: ltr;
+      text-align: left;
+      transition: border .2s, box-shadow .2s;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(117,167,255,.12); }
+    .hint { color: var(--muted); font-size: 11px; margin-top: 7px; }
+    .action {
+      width: 100%;
+      margin-top: 10px;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px;
+      color: #08111f;
+      background: linear-gradient(110deg, #8dbaff, #b3a5ff);
+      font: bold 15px Tahoma, Arial, sans-serif;
+      cursor: pointer;
+    }
+    .action:active { transform: scale(.99); }
+    .result {
+      display: none;
+      margin-top: 18px;
+      padding: 17px;
+      border: 1px solid #34445e;
+      border-radius: 14px;
+      background: #111a29;
+    }
+    .result.show { display: block; }
+    .result-label { color: var(--muted); font-size: 12px; }
+    .answer {
+      direction: ltr;
+      text-align: left;
+      overflow-wrap: anywhere;
+      font-size: clamp(24px, 7vw, 34px);
+      font-weight: bold;
+      color: var(--good);
+      margin: 9px 0;
+    }
+    .steps { color: #c1ccdc; font-size: 13px; line-height: 1.9; direction: ltr; text-align: left; overflow-wrap: anywhere; }
+    .error { color: var(--danger); }
+    .hidden { display: none; }
+    footer { color: #78869c; text-align: center; font-size: 11px; margin-top: 16px; }
+    @media (max-width: 380px) { .card { padding: 15px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="eyebrow">MATH / TOOLKIT</div>
+      <h1>ماشین‌حساب ریاضی</h1>
+      <p class="subtitle">محاسبه ریشه و توان با یک رابط ساده و سریع.</p>
+    </header>
+
+    <section class="card">
+      <div class="tabs" role="tablist" aria-label="نوع محاسبه">
+        <button class="tab active" id="rootTab" type="button" role="tab" aria-selected="true">√ محاسبه ریشه</button>
+        <button class="tab" id="powerTab" type="button" role="tab" aria-selected="false">xⁿ محاسبه توان</button>
+      </div>
+
+      <form id="calcForm">
+        <div id="rootFields">
+          <div class="field">
+            <label for="rootNumber">عدد موردنظر</label>
+            <input id="rootNumber" type="number" step="any" placeholder="مثلاً 64" required>
+          </div>
+          <div class="field">
+            <label for="degree">درجه ریشه</label>
+            <input id="degree" type="number" step="1" min="1" placeholder="مثلاً 2" value="2" required>
+            <div class="hint">۲ = ریشه دوم، ۳ = ریشه سوم، ۴ = ریشه چهارم</div>
+          </div>
+        </div>
+
+        <div id="powerFields" class="hidden">
+          <div class="field">
+            <label for="base">عدد پایه</label>
+            <input id="base" type="number" step="any" placeholder="مثلاً 5">
+          </div>
+          <div class="field">
+            <label for="exponent">توان</label>
+            <input id="exponent" type="number" step="any" placeholder="مثلاً 3">
+          </div>
+        </div>
+
+        <button class="action" type="submit">محاسبه کن</button>
+      </form>
+
+      <div class="result" id="result" aria-live="polite">
+        <div class="result-label">نتیجه محاسبه</div>
+        <div class="answer" id="answer"></div>
+        <div class="steps" id="steps"></div>
+      </div>
+    </section>
+    <footer>Dark Calculator · اجرا به‌صورت آفلاین در مرورگر</footer>
+  </main>
+
+  <script>
+    const rootTab = document.getElementById('rootTab');
+    const powerTab = document.getElementById('powerTab');
+    const rootFields = document.getElementById('rootFields');
+    const powerFields = document.getElementById('powerFields');
+    const form = document.getElementById('calcForm');
+    const resultBox = document.getElementById('result');
+    const answer = document.getElementById('answer');
+    const steps = document.getElementById('steps');
+    let mode = 'root';
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isRoot = mode === 'root';
+      rootFields.classList.toggle('hidden', !isRoot);
+      powerFields.classList.toggle('hidden', isRoot);
+      rootTab.classList.toggle('active', isRoot);
+      powerTab.classList.toggle('active', !isRoot);
+      rootTab.setAttribute('aria-selected', String(isRoot));
+      powerTab.setAttribute('aria-selected', String(!isRoot));
+      resultBox.classList.remove('show');
+      document.getElementById('rootNumber').required = isRoot;
+      document.getElementById('degree').required = isRoot;
+      document.getElementById('base').required = !isRoot;
+      document.getElementById('exponent').required = !isRoot;
+    }
+    rootTab.addEventListener('click', () => setMode('root'));
+    powerTab.addEventListener('click', () => setMode('power'));
+
+    function formatNumber(value) {
+      if (!Number.isFinite(value)) return String(value);
+      return Number(value.toPrecision(12)).toString();
+    }
+    function showError(message) {
+      resultBox.classList.add('show');
+      answer.textContent = 'خطا';
+      answer.classList.add('error');
+      steps.textContent = message;
+      steps.style.direction = 'rtl';
+      steps.style.textAlign = 'right';
+    }
+    function showResult(value, explanation) {
+      resultBox.classList.add('show');
+      answer.classList.remove('error');
+      answer.textContent = formatNumber(value);
+      steps.textContent = explanation;
+      steps.style.direction = 'ltr';
+      steps.style.textAlign = 'left';
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (mode === 'root') {
+        const number = Number(document.getElementById('rootNumber').value);
+        const degree = Number(document.getElementById('degree').value);
+        if (!Number.isFinite(number) || !Number.isInteger(degree) || degree < 1) {
+          showError('لطفاً عدد معتبر و درجه ریشه را به‌صورت یک عدد صحیح مثبت وارد کن.');
+          return;
+        }
+        if (number < 0 && degree % 2 === 0) {
+          showError('برای عدد منفی، ریشه با درجه زوج در مجموعه اعداد حقیقی تعریف نشده است.');
+          return;
+        }
+        const value = number < 0 ? -Math.pow(-number, 1 / degree) : Math.pow(number, 1 / degree);
+        showResult(value, `ⁿ√${number}  (درجه ریشه: ${degree})`);
+      } else {
+        const base = Number(document.getElementById('base').value);
+        const exponent = Number(document.getElementById('exponent').value);
+        if (!Number.isFinite(base) || !Number.isFinite(exponent)) {
+          showError('لطفاً عدد پایه و توان را وارد کن.');
+          return;
+        }
+        const value = Math.pow(base, exponent);
+        if (!Number.isFinite(value)) {
+          showError('نتیجه در محدوده قابل محاسبه این ماشین‌حساب نیست.');
+          return;
+        }
+        showResult(value, `${base} ^ ${exponent}`);
+      }
+    });
+  </script>
+</body>
+</html>
